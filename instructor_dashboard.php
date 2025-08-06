@@ -87,22 +87,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['json_file'])) {
         $messageType = 'error';
     }
 }
-
 // Get all questions
+$conn = getConnection();
 try {
-    $stmt = $pdo->query("SELECT * FROM questions ORDER BY subject, clo, id");
-    $questions = $stmt->fetchAll();
-} catch (PDOException $e) {
+    $result = $conn->query("SELECT * FROM questions ORDER BY subject, clo, id");
+    if ($result) {
+        $questions = [];
+        while ($row = $result->fetch_assoc()) {
+            $questions[] = $row;
+        }
+    } else {
+        $questions = [];
+    }
+} catch (Exception $e) {
     $questions = [];
 }
 
 // Get question counts by subject and CLO
 try {
-    $stmt = $pdo->query("SELECT subject, clo, COUNT(*) as count FROM questions GROUP BY subject, clo ORDER BY subject, clo");
-    $questionCounts = $stmt->fetchAll();
-} catch (PDOException $e) {
+    $result = $conn->query("SELECT subject, clo, COUNT(*) as count FROM questions GROUP BY subject, clo ORDER BY subject, clo");
+    if ($result) {
+        $questionCounts = [];
+        while ($row = $result->fetch_assoc()) {
+            $questionCounts[] = $row;
+        }
+    } else {
+        $questionCounts = [];
+    }
+} catch (Exception $e) {
     $questionCounts = [];
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

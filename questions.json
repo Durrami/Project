@@ -1,0 +1,202 @@
+[
+    {
+      "subject": "Math",
+      "clo": "CLO1",
+      "question": "What is the result of 15 + 27?",
+      "option_a": "40",
+      "option_b": "42",
+      "option_c": "41",
+      "option_d": "43",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO1",
+      "question": "Calculate 8 × 7:",
+      "option_a": "54",
+      "option_b": "55",
+      "option_c": "56",
+      "option_d": "57",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO2",
+      "question": "Solve for x: 2x + 5 = 15",
+      "option_a": "5",
+      "option_b": "6",
+      "option_c": "4",
+      "option_d": "7",
+      "correct_answer": "A"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO2",
+      "question": "What is the value of x in the equation 3x - 9 = 12?",
+      "option_a": "6",
+      "option_b": "7",
+      "option_c": "8",
+      "option_d": "9",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO3",
+      "question": "What is the area of a rectangle with length 8 cm and width 5 cm?",
+      "option_a": "13 sq cm",
+      "option_b": "26 sq cm",
+      "option_c": "40 sq cm",
+      "option_d": "45 sq cm",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO3",
+      "question": "Find the perimeter of a square with side 6 cm:",
+      "option_a": "12 cm",
+      "option_b": "18 cm",
+      "option_c": "24 cm",
+      "option_d": "36 cm",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO4",
+      "question": "What is the mean of the numbers 4, 6, 8, 10, 12?",
+      "option_a": "7",
+      "option_b": "8",
+      "option_c": "9",
+      "option_d": "10",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO4",
+      "question": "Find the median of: 3, 7, 9, 12, 15",
+      "option_a": "7",
+      "option_b": "8",
+      "option_c": "9",
+      "option_d": "10",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO5",
+      "question": "If a book costs $15 and you have $50, how many books can you buy?",
+      "option_a": "2",
+      "option_b": "3",
+      "option_c": "4",
+      "option_d": "5",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "Math",
+      "clo": "CLO5",
+      "question": "A train travels 240 km in 4 hours. What is its speed?",
+      "option_a": "50 km/h",
+      "option_b": "55 km/h",
+      "option_c": "60 km/h",
+      "option_d": "65 km/h",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO1",
+      "question": "Choose the correct form of the verb: 'She _____ to school every day.'",
+      "option_a": "go",
+      "option_b": "goes",
+      "option_c": "going",
+      "option_d": "gone",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO1",
+      "question": "Which sentence is grammatically correct?",
+      "option_a": "Him and me went to the store",
+      "option_b": "He and I went to the store",
+      "option_c": "He and me went to the store",
+      "option_d": "Him and I went to the store",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO2",
+      "question": "What does the word 'benevolent' mean?",
+      "option_a": "Harmful",
+      "option_b": "Kind and generous",
+      "option_c": "Angry",
+      "option_d": "Confused",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO2",
+      "question": "Choose the synonym for 'abundant':",
+      "option_a": "Scarce",
+      "option_b": "Plentiful",
+      "option_c": "Empty",
+      "option_d": "Limited",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO3",
+      "question": "In the sentence 'The quick brown fox jumps over the lazy dog', what is the adjective describing 'fox'?",
+      "option_a": "Quick",
+      "option_b": "Brown",
+      "option_c": "Both quick and brown",
+      "option_d": "Fox",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO3",
+      "question": "Identify the noun in this sentence: 'The beautiful flower bloomed in the garden.'",
+      "option_a": "Beautiful",
+      "option_b": "Bloomed",
+      "option_c": "Flower",
+      "option_d": "Garden",
+      "correct_answer": "C"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO4",
+      "question": "What is the main theme of a story about friendship and loyalty?",
+      "option_a": "Adventure",
+      "option_b": "Relationships",
+      "option_c": "Mystery",
+      "option_d": "Science",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO4",
+      "question": "Which literary device is used in 'The wind whispered through the trees'?",
+      "option_a": "Metaphor",
+      "option_b": "Personification",
+      "option_c": "Simile",
+      "option_d": "Alliteration",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO5",
+      "question": "Choose the correct punctuation: 'I went to the store _____ I bought milk and bread.'",
+      "option_a": ".",
+      "option_b": ",",
+      "option_c": ";",
+      "option_d": ":",
+      "correct_answer": "B"
+    },
+    {
+      "subject": "English",
+      "clo": "CLO5",
+      "question": "Which sentence uses correct capitalization?",
+      "option_a": "i love reading Books",
+      "option_b": "I Love Reading books",
+      "option_c": "I love reading books",
+      "option_d": "i Love Reading Books",
+      "correct_answer": "C"
+    }
+  ]

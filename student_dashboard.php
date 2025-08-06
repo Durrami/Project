@@ -5,15 +5,18 @@ require_once 'config.php';
 requireRole('student');
 
 // Check if test is already completed
+$conn = getConnection();
 $testCompleted = false;
 try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
-    $stmt->execute([$_SESSION['user_id']]);
-    $result = $stmt->fetch();
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
+    $stmt->bind_param("i", $_SESSION['user_id']);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
     $testCompleted = $result['count'] > 0;
-} catch (PDOException $e) {
+} catch (Exception $e) {
     // Handle error silently
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

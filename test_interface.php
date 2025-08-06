@@ -5,31 +5,40 @@ require_once 'config.php';
 requireRole('student');
 
 // Check if test is already completed
+$conn = getConnection();
 try {
-    $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
-    $stmt->execute([$_SESSION['user_id']]);
-    $result = $stmt->fetch();
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
+    $stmt->bind_param("i", $_SESSION['user_id']);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
     if ($result['count'] > 0) {
         header('Location: test_results.php');
         exit();
     }
-} catch (PDOException $e) {
+} catch (Exception $e) {
     // Handle error silently
 }
 
 // Get questions for Math and English
 $questions = [];
+$conn = getConnection();
 try {
-    $stmt = $pdo->query("SELECT * FROM questions WHERE subject IN ('Math', 'English') ORDER BY subject, clo, id");
-    $allQuestions = $stmt->fetchAll();
-    
-    // Group questions by subject and CLO
-    foreach ($allQuestions as $q) {
-        $questions[$q['subject']][$q['clo']][] = $q;
+    $result = $conn->query("SELECT * FROM questions WHERE subject IN ('Math', 'English') ORDER BY subject, clo, id");
+    if ($result) {
+        $allQuestions = [];
+        while ($row = $result->fetch_assoc()) {
+            $allQuestions[] = $row;
+        }
+
+        // Group questions by subject and CLO
+        foreach ($allQuestions as $q) {
+            $questions[$q['subject']][$q['clo']][] = $q;
+        }
     }
-} catch (PDOException $e) {
+} catch (Exception $e) {
     $questions = [];
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

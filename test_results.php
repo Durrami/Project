@@ -1,8 +1,9 @@
 <?php
 // test_results.php - Display test results to student
 require_once 'config.php';
-
 requireRole('student');
+
+$conn = getConnection();
 
 // Check if test results exist
 $testResults = null;
@@ -10,9 +11,10 @@ $detailedResults = [];
 
 try {
     // Check if test is completed
-    $stmt = $pdo->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
-    $stmt->execute([$_SESSION['user_id']]);
-    $result = $stmt->fetch();
+    $stmt = $conn->prepare("SELECT COUNT(*) as count FROM test_results WHERE user_id = ?");
+    $stmt->bind_param("i", $_SESSION['user_id']);
+    $stmt->execute();
+    $result = $stmt->get_result()->fetch_assoc();
     
     if ($result['count'] == 0) {
         header('Location: student_dashboard.php');
@@ -25,7 +27,7 @@ try {
         unset($_SESSION['test_results']); // Remove from session after use
     } else {
         // Calculate results from database
-        $stmt = $pdo->prepare("
+        $stmt = $conn->prepare("
             SELECT subject, clo, question_id, selected_answer, is_correct, submitted_at,
                    q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer
             FROM test_results tr 
@@ -33,8 +35,13 @@ try {
             WHERE tr.user_id = ? 
             ORDER BY subject, clo, question_id
         ");
-        $stmt->execute([$_SESSION['user_id']]);
-        $detailedResults = $stmt->fetchAll();
+        $stmt->bind_param("i", $_SESSION['user_id']);
+        $stmt->execute();
+        $detailedResults = [];
+        $res = $stmt->get_result();
+        while ($row = $res->fetch_assoc()) {
+            $detailedResults[] = $row;
+        }
         
         if (empty($detailedResults)) {
             header('Location: student_dashboard.php');
@@ -79,7 +86,7 @@ try {
     
     // Get detailed results if not already loaded
     if (empty($detailedResults)) {
-        $stmt = $pdo->prepare("
+        $stmt = $conn->prepare("
             SELECT subject, clo, question_id, selected_answer, is_correct, submitted_at,
                    q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer
             FROM test_results tr 
@@ -87,11 +94,16 @@ try {
             WHERE tr.user_id = ? 
             ORDER BY subject, clo, question_id
         ");
-        $stmt->execute([$_SESSION['user_id']]);
-        $detailedResults = $stmt->fetchAll();
+        $stmt->bind_param("i", $_SESSION['user_id']);
+        $stmt->execute();
+        $detailedResults = [];
+        $res = $stmt->get_result();
+        while ($row = $res->fetch_assoc()) {
+            $detailedResults[] = $row;
+        }
     }
     
-} catch (PDOException $e) {
+} catch (Exception $e) {
     die('Database error: ' . $e->getMessage());
 }
 
