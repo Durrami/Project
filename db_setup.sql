@@ -39,9 +39,24 @@ CREATE TABLE test_results (
     FOREIGN KEY (question_id) REFERENCES questions(id)
 );
 
+-- Reset requests table
+CREATE TABLE reset_requests (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    user_email VARCHAR(100),
+    reason VARCHAR(50) NOT NULL,
+    details TEXT,
+    status ENUM('pending', 'approved', 'denied') DEFAULT 'pending',
+    requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    reviewed_by INT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);
+
 -- Insert default users
 INSERT INTO users (email, password, role) VALUES
 ('instructor@nu.edu.pk', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'instructor'),
 ('student@nu.edu.pk', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'student');
 
--- Note: Default password for both users is 'password123'
+-- Note: Default password for both users is 'password'

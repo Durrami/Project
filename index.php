@@ -100,7 +100,7 @@ if (isLoggedIn()) {
                     <h3 style="margin-bottom: 0.5rem; font-size: 1rem;">Demo Accounts:</h3>
                     <p style="margin: 0.25rem 0; font-size: 0.9rem;"><strong>Instructor:</strong> instructor@nu.edu.pk</p>
                     <p style="margin: 0.25rem 0; font-size: 0.9rem;"><strong>Student:</strong> student@nu.edu.pk</p>
-                    <p style="margin: 0.25rem 0; font-size: 0.9rem;"><strong>Password for both:</strong> password123</p>
+                    <p style="margin: 0.25rem 0; font-size: 0.9rem;"><strong>Password for both:</strong> password</p>
                 </div>
             </div>
         </main>

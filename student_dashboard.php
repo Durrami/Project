@@ -4,6 +4,34 @@ require_once 'config.php';
 
 requireRole('student');
 
+$message = '';
+$messageType = '';
+
+// Handle reset request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
+    $resetReason = $_POST['reset_reason'] ?? '';
+    $resetDetails = $_POST['reset_details'] ?? '';
+    
+    if (!empty($resetReason)) {
+        try {
+            // Store reset request in database (we'll need to create this table)
+            // For now, we'll store it in a simple way
+            $stmt = $pdo->prepare("INSERT INTO reset_requests (user_id, user_email, reason, details, requested_at) VALUES (?, ?, ?, ?, NOW())");
+            $stmt->execute([$_SESSION['user_id'], $_SESSION['user_email'], $resetReason, $resetDetails]);
+            
+            $message = 'Your reset request has been submitted successfully. Your instructor will review it and contact you if approved.';
+            $messageType = 'success';
+        } catch (PDOException $e) {
+            // If table doesn't exist, just show a message
+            $message = 'Reset request submitted. Please contact your instructor directly at instructor@nu.edu.pk with your request.';
+            $messageType = 'info';
+        }
+    } else {
+        $message = 'Please select a reason for the reset request.';
+        $messageType = 'error';
+    }
+}
+
 // Check if test is already completed
 $testCompleted = false;
 try {
@@ -51,6 +79,12 @@ try {
                     </div>
                 <?php else: ?>
                     <p>You are about to take the entry test. Please read the instructions carefully before starting.</p>
+                <?php endif; ?>
+                
+                <?php if ($message): ?>
+                    <div class="alert alert-<?= $messageType ?>" role="alert" aria-live="polite">
+                        <?= htmlspecialchars($message) ?>
+                    </div>
                 <?php endif; ?>
             </div>
             
@@ -149,6 +183,47 @@ try {
                 </div>
                 <p>You can view your detailed results and performance analysis.</p>
                 <a href="test_results.php" class="btn btn-primary">View Test Results</a>
+            </div>
+            
+            <!-- Reset Request Section -->
+            <div class="card">
+                <h2>Request Test Reset</h2>
+                <p>If you need to retake the test (e.g., due to technical issues or special circumstances), you can request a reset from your instructor.</p>
+                
+                <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                    <h4 style="color: #856404; margin-bottom: 0.5rem;">⚠️ Important Information:</h4>
+                    <ul style="color: #856404; margin: 0;">
+                        <li>Test resets are only granted for valid reasons (technical issues, emergencies, etc.)</li>
+                        <li>Your instructor will review your request and may approve or deny it</li>
+                        <li>If approved, your current test results will be permanently deleted</li>
+                        <li>You will need to complete the entire test again from the beginning</li>
+                    </ul>
+                </div>
+                
+                <form method="POST" onsubmit="return confirm('Are you sure you want to request a test reset? This will notify your instructor.')">
+                    <div class="form-group">
+                        <label for="resetReason">Reason for Reset Request:</label>
+                        <select id="resetReason" name="reset_reason" class="form-control" required>
+                            <option value="">Select a reason</option>
+                            <option value="technical_issue">Technical Issue (Browser/Internet problems)</option>
+                            <option value="emergency">Emergency/Personal Issue</option>
+                            <option value="time_issue">Time Management Issue</option>
+                            <option value="other">Other (Please specify)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="resetDetails">Additional Details:</label>
+                        <textarea id="resetDetails" name="reset_details" class="form-control" rows="4" 
+                                  placeholder="Please provide specific details about why you need a test reset..."></textarea>
+                    </div>
+                    
+                    <button type="submit" name="request_reset" class="btn btn-warning">Request Test Reset</button>
+                </form>
+                
+                <div style="margin-top: 1rem; font-size: 0.9rem; color: #6c757d;">
+                    <strong>Contact Instructor:</strong> If you need immediate assistance, contact your instructor directly at instructor@nu.edu.pk
+                </div>
             </div>
             <?php endif; ?>
         </main>

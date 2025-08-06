@@ -88,6 +88,118 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['json_file'])) {
     }
 }
 
+// Handle reset all test results
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_all_tests'])) {
+    try {
+        $stmt = $pdo->prepare("DELETE FROM test_results");
+        $stmt->execute();
+        $message = 'All test results have been reset successfully! Students can now retake the test.';
+        $messageType = 'success';
+    } catch (PDOException $e) {
+        $message = 'Error resetting test results: ' . $e->getMessage();
+        $messageType = 'error';
+    }
+}
+
+// Handle reset specific student test results
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_student_test'])) {
+    $studentEmail = $_POST['student_email'] ?? '';
+    
+    if (!empty($studentEmail)) {
+        try {
+            // First get the user ID for the student
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ? AND role = 'student'");
+            $stmt->execute([$studentEmail]);
+            $user = $stmt->fetch();
+            
+            if ($user) {
+                // Delete test results for this student
+                $stmt = $pdo->prepare("DELETE FROM test_results WHERE user_id = ?");
+                $stmt->execute([$user['id']]);
+                $message = "Test results for {$studentEmail} have been reset successfully!";
+                $messageType = 'success';
+            } else {
+                $message = "Student with email {$studentEmail} not found.";
+                $messageType = 'error';
+            }
+        } catch (PDOException $e) {
+            $message = 'Error resetting student test results: ' . $e->getMessage();
+            $messageType = 'error';
+        }
+    } else {
+        $message = 'Please provide a valid student email address.';
+        $messageType = 'error';
+    }
+}
+
+// Handle approve reset request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approve_reset'])) {
+    $requestId = $_POST['request_id'] ?? '';
+    
+    if (!empty($requestId)) {
+        try {
+            $pdo->beginTransaction();
+            
+            // Get the reset request details
+            $stmt = $pdo->prepare("SELECT user_id, user_email FROM reset_requests WHERE id = ? AND status = 'pending'");
+            $stmt->execute([$requestId]);
+            $request = $stmt->fetch();
+            
+            if ($request) {
+                // Delete test results for this student
+                $stmt = $pdo->prepare("DELETE FROM test_results WHERE user_id = ?");
+                $stmt->execute([$request['user_id']]);
+                
+                // Update reset request status
+                $stmt = $pdo->prepare("UPDATE reset_requests SET status = 'approved', reviewed_at = NOW(), reviewed_by = ? WHERE id = ?");
+                $stmt->execute([$_SESSION['user_id'], $requestId]);
+                
+                $pdo->commit();
+                $message = "Reset request approved for {$request['user_email']}. Test results have been deleted.";
+                $messageType = 'success';
+            } else {
+                $pdo->rollBack();
+                $message = "Reset request not found or already processed.";
+                $messageType = 'error';
+            }
+        } catch (PDOException $e) {
+            $pdo->rollBack();
+            $message = 'Error approving reset request: ' . $e->getMessage();
+            $messageType = 'error';
+        }
+    } else {
+        $message = 'Invalid request ID.';
+        $messageType = 'error';
+    }
+}
+
+// Handle deny reset request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['deny_reset'])) {
+    $requestId = $_POST['request_id'] ?? '';
+    
+    if (!empty($requestId)) {
+        try {
+            // Update reset request status
+            $stmt = $pdo->prepare("UPDATE reset_requests SET status = 'denied', reviewed_at = NOW(), reviewed_by = ? WHERE id = ? AND status = 'pending'");
+            $stmt->execute([$_SESSION['user_id'], $requestId]);
+            
+            if ($stmt->rowCount() > 0) {
+                $message = "Reset request denied successfully.";
+                $messageType = 'success';
+            } else {
+                $message = "Reset request not found or already processed.";
+                $messageType = 'error';
+            }
+        } catch (PDOException $e) {
+            $message = 'Error denying reset request: ' . $e->getMessage();
+            $messageType = 'error';
+        }
+    } else {
+        $message = 'Invalid request ID.';
+        $messageType = 'error';
+    }
+}
+
 // Get all questions
 try {
     $stmt = $pdo->query("SELECT * FROM questions ORDER BY subject, clo, id");
@@ -124,6 +236,8 @@ try {
                 <li><a href="#add-question">Add Questions</a></li>
                 <li><a href="#manage-questions">Manage Questions</a></li>
                 <li><a href="#upload-json">Upload JSON</a></li>
+                <li><a href="#reset-tests">Reset Tests</a></li>
+                <li><a href="#reset-requests">Reset Requests</a></li>
                 <li><a href="logout.php">Logout</a></li>
             </ul>
         </nav>
@@ -275,10 +389,117 @@ try {
                         <small id="fileHelp">Select a JSON file containing questions</small>
                     </div>
                     
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" name="upload_json" class="btn btn-success">
                         Upload Questions
                     </button>
                 </form>
+            </div>
+            
+            <!-- Reset Test Results -->
+            <div class="card" id="reset-tests">
+                <h2>Reset Test Results</h2>
+                <p>Reset test results for students to allow them to take the test again.</p>
+                
+                <div class="grid grid-2">
+                    <div>
+                        <h3>Reset All Students</h3>
+                        <p>This will reset test results for all students, allowing them to retake the test.</p>
+                        <form method="POST" onsubmit="return confirm('Are you sure you want to reset test results for ALL students? This action cannot be undone.')">
+                            <button type="submit" name="reset_all_tests" class="btn btn-danger">Reset All Test Results</button>
+                        </form>
+                    </div>
+                    
+                    <div>
+                        <h3>Reset Specific Student</h3>
+                        <p>Reset test results for a specific student by email address.</p>
+                        <form method="POST">
+                            <div class="form-group">
+                                <label for="studentEmail">Student Email:</label>
+                                <input type="email" id="studentEmail" name="student_email" class="form-control" placeholder="student@nu.edu.pk" required>
+                            </div>
+                            <button type="submit" name="reset_student_test" class="btn btn-warning">Reset Student Test</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Test Results Summary -->
+                <div style="margin-top: 2rem;">
+                    <h3>Current Test Results Summary</h3>
+                    <?php
+                    try {
+                        $stmt = $pdo->query("
+                            SELECT 
+                                u.email,
+                                COUNT(tr.id) as questions_answered,
+                                SUM(tr.is_correct) as correct_answers,
+                                ROUND(AVG(tr.is_correct) * 100, 2) as percentage,
+                                MAX(tr.submitted_at) as last_submitted
+                            FROM users u
+                            LEFT JOIN test_results tr ON u.id = tr.user_id
+                            WHERE u.role = 'student'
+                            GROUP BY u.id, u.email
+                            ORDER BY last_submitted DESC
+                        ");
+                        $studentResults = $stmt->fetchAll();
+                    } catch (PDOException $e) {
+                        $studentResults = [];
+                    }
+                    ?>
+                    
+                    <?php if (!empty($studentResults)): ?>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Student Email</th>
+                                        <th>Questions Answered</th>
+                                        <th>Correct Answers</th>
+                                        <th>Percentage</th>
+                                        <th>Last Submitted</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($studentResults as $result): ?>
+                                        <tr>
+                                            <td><?= htmlspecialchars($result['email']) ?></td>
+                                            <td><?= $result['questions_answered'] ?: '0' ?></td>
+                                            <td><?= $result['correct_answers'] ?: '0' ?></td>
+                                            <td>
+                                                <?php if ($result['percentage']): ?>
+                                                    <span class="btn btn-<?= $result['percentage'] >= 70 ? 'success' : ($result['percentage'] >= 50 ? 'warning' : 'danger') ?>" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+                                                        <?= $result['percentage'] ?>%
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span style="color: #6c757d;">No test taken</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <?php if ($result['last_submitted']): ?>
+                                                    <?= date('M j, Y g:i A', strtotime($result['last_submitted'])) ?>
+                                                <?php else: ?>
+                                                    <span style="color: #6c757d;">Never</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <?php if ($result['questions_answered'] > 0): ?>
+                                                    <form method="POST" style="display: inline;" onsubmit="return confirm('Reset test for <?= htmlspecialchars($result['email']) ?>?')">
+                                                        <input type="hidden" name="student_email" value="<?= htmlspecialchars($result['email']) ?>">
+                                                        <button type="submit" name="reset_student_test" class="btn btn-sm btn-warning">Reset</button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <span style="color: #6c757d;">No test to reset</span>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php else: ?>
+                        <p style="color: #6c757d;">No test results found.</p>
+                    <?php endif; ?>
+                </div>
             </div>
             
             <!-- Manage Questions -->
@@ -339,6 +560,98 @@ try {
                     </table>
                 </div>
             </div>
+            
+            <!-- Reset Requests Management -->
+            <div class="card" id="reset-requests">
+                <h2>Student Reset Requests</h2>
+                <p>Review and manage student requests to reset their test results.</p>
+                
+                <?php
+                try {
+                    $stmt = $pdo->query("
+                        SELECT 
+                            rr.id,
+                            rr.user_email,
+                            rr.reason,
+                            rr.details,
+                            rr.status,
+                            rr.requested_at,
+                            rr.reviewed_at,
+                            u2.email as reviewed_by_email
+                        FROM reset_requests rr
+                        LEFT JOIN users u2 ON rr.reviewed_by = u2.id
+                        ORDER BY rr.requested_at DESC
+                    ");
+                    $resetRequests = $stmt->fetchAll();
+                } catch (PDOException $e) {
+                    $resetRequests = [];
+                }
+                ?>
+                
+                <?php if (!empty($resetRequests)): ?>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Student Email</th>
+                                    <th>Reason</th>
+                                    <th>Details</th>
+                                    <th>Requested</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($resetRequests as $request): ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars($request['user_email']) ?></td>
+                                        <td>
+                                            <?php
+                                            $reasonLabels = [
+                                                'technical_issue' => 'Technical Issue',
+                                                'emergency' => 'Emergency',
+                                                'time_issue' => 'Time Issue',
+                                                'other' => 'Other'
+                                            ];
+                                            echo $reasonLabels[$request['reason']] ?? $request['reason'];
+                                            ?>
+                                        </td>
+                                        <td>
+                                            <?php if ($request['details']): ?>
+                                                <button class="btn btn-sm btn-secondary" onclick="showDetails('<?= htmlspecialchars($request['details']) ?>')">View Details</button>
+                                            <?php else: ?>
+                                                <span style="color: #6c757d;">No details</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td><?= date('M j, Y g:i A', strtotime($request['requested_at'])) ?></td>
+                                        <td>
+                                            <span class="btn btn-<?= $request['status'] === 'pending' ? 'warning' : ($request['status'] === 'approved' ? 'success' : 'danger') ?>" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">
+                                                <?= ucfirst($request['status']) ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <?php if ($request['status'] === 'pending'): ?>
+                                                <form method="POST" style="display: inline;">
+                                                    <input type="hidden" name="request_id" value="<?= $request['id'] ?>">
+                                                    <button type="submit" name="approve_reset" class="btn btn-sm btn-success" onclick="return confirm('Approve reset request for <?= htmlspecialchars($request['user_email']) ?>?')">Approve</button>
+                                                    <button type="submit" name="deny_reset" class="btn btn-sm btn-danger" onclick="return confirm('Deny reset request for <?= htmlspecialchars($request['user_email']) ?>?')">Deny</button>
+                                                </form>
+                                            <?php else: ?>
+                                                <span style="color: #6c757d;">
+                                                    <?= $request['reviewed_by_email'] ? 'by ' . htmlspecialchars($request['reviewed_by_email']) : '' ?>
+                                                    <?= $request['reviewed_at'] ? ' on ' . date('M j, Y', strtotime($request['reviewed_at'])) : '' ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php else: ?>
+                    <p style="color: #6c757d;">No reset requests found.</p>
+                <?php endif; ?>
+            </div>
         </main>
     </div>
     
@@ -348,6 +661,17 @@ try {
             <button class="modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
             <h2 id="modalTitle">Question Details</h2>
             <div id="modalBody">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for showing reset request details -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h3>Reset Request Details</h3>
+            <div id="modalContent">
                 <!-- Content will be populated by JavaScript -->
             </div>
         </div>
@@ -552,6 +876,34 @@ try {
                 closeModal();
             }
         });
+
+        // Function to show reset request details
+        function showDetails(details) {
+            const modal = document.getElementById('detailsModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            modalContent.innerHTML = `
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin: 1rem 0;">
+                    <p style="white-space: pre-wrap; line-height: 1.6;">${details}</p>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+        
+        // Function to close modal
+        function closeModal() {
+            const modal = document.getElementById('detailsModal');
+            modal.classList.remove('active');
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('detailsModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
     </script>
 </body>
 </html>

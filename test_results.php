@@ -26,12 +26,12 @@ try {
     } else {
         // Calculate results from database
         $stmt = $pdo->prepare("
-            SELECT subject, clo, question_id, selected_answer, is_correct, submitted_at,
+            SELECT tr.subject, tr.clo, tr.question_id, tr.selected_answer, tr.is_correct, tr.submitted_at,
                    q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer
             FROM test_results tr 
             JOIN questions q ON tr.question_id = q.id 
             WHERE tr.user_id = ? 
-            ORDER BY subject, clo, question_id
+            ORDER BY tr.subject, tr.clo, tr.question_id
         ");
         $stmt->execute([$_SESSION['user_id']]);
         $detailedResults = $stmt->fetchAll();
@@ -80,12 +80,12 @@ try {
     // Get detailed results if not already loaded
     if (empty($detailedResults)) {
         $stmt = $pdo->prepare("
-            SELECT subject, clo, question_id, selected_answer, is_correct, submitted_at,
+            SELECT tr.subject, tr.clo, tr.question_id, tr.selected_answer, tr.is_correct, tr.submitted_at,
                    q.question, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_answer
             FROM test_results tr 
             JOIN questions q ON tr.question_id = q.id 
             WHERE tr.user_id = ? 
-            ORDER BY subject, clo, question_id
+            ORDER BY tr.subject, tr.clo, tr.question_id
         ");
         $stmt->execute([$_SESSION['user_id']]);
         $detailedResults = $stmt->fetchAll();

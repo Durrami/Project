@@ -92,6 +92,16 @@ try {
                     </button>
                 </div>
                 
+                <!-- Submit button for subject selection -->
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button onclick="showSubmitOption()" class="btn btn-success" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                        Review & Submit Test
+                    </button>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #6c757d;">
+                        <strong>Keyboard shortcut:</strong> Ctrl+Enter to submit
+                    </div>
+                </div>
+                
                 <!-- Hidden descriptions for accessibility -->
                 <div id="math-desc" style="display: none;">Mathematics section with 5 CLOs containing 2 questions each</div>
                 <div id="english-desc" style="display: none;">English section with 5 CLOs containing 2 questions each</div>
@@ -107,6 +117,16 @@ try {
                 
                 <div class="grid grid-3" id="cloButtons" role="group" aria-label="CLO selection buttons">
                     <!-- CLO buttons will be populated by JavaScript -->
+                </div>
+                
+                <!-- Submit button for CLO selection -->
+                <div style="margin-top: 2rem; text-align: center;">
+                    <button onclick="showSubmitOption()" class="btn btn-success" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                        Review & Submit Test
+                    </button>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #6c757d;">
+                        <strong>Keyboard shortcut:</strong> Ctrl+Enter to submit
+                    </div>
                 </div>
             </div>
             
@@ -131,6 +151,16 @@ try {
                     <button id="nextQuestionBtn" class="btn btn-secondary" onclick="nextQuestion()" style="display: none;" aria-label="Go to next question">
                         Next Question →
                     </button>
+                </div>
+                
+                <!-- Submit button for question display -->
+                <div style="margin-top: 1rem; text-align: center;">
+                    <button onclick="showSubmitOption()" class="btn btn-success" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+                        Review & Submit Test
+                    </button>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #6c757d;">
+                        <strong>Keyboard shortcuts:</strong> Ctrl+Enter to submit • ← → to navigate
+                    </div>
                 </div>
             </div>
             
@@ -349,64 +379,52 @@ try {
         }
         
         function displayCurrentQuestion() {
-            const questions = questionsData[testState.currentSubject] && questionsData[testState.currentSubject][testState.currentCLO] || [];
-            
-            if (questions.length === 0) {
-                alert('No questions available for this CLO.');
-                showCLOSelection();
-                return;
-            }
-            
+            const questions = questionsData[testState.currentSubject][testState.currentCLO];
             const question = questions[testState.currentQuestionIndex];
-            const questionTitle = document.getElementById('questionTitle');
-            const questionContent = document.getElementById('questionContent');
-            const questionCounter = document.getElementById('questionCounter');
-            const prevBtn = document.getElementById('prevQuestionBtn');
-            const nextBtn = document.getElementById('nextQuestionBtn');
+            const savedAnswer = testState.answers[`${testState.currentSubject}_${testState.currentCLO}_${question.id}`];
             
-            questionTitle.textContent = `${testState.currentSubject} - ${testState.currentCLO}`;
-            questionCounter.textContent = `Question ${testState.currentQuestionIndex + 1} of ${questions.length}`;
+            document.getElementById('questionTitle').textContent = `${testState.currentSubject} - ${testState.currentCLO} - Question ${testState.currentQuestionIndex + 1} of ${questions.length}`;
+            document.getElementById('questionCounter').textContent = `Question ${testState.currentQuestionIndex + 1} of ${questions.length}`;
             
             // Show/hide navigation buttons
-            prevBtn.style.display = testState.currentQuestionIndex > 0 ? 'inline-block' : 'none';
-            nextBtn.style.display = testState.currentQuestionIndex < questions.length - 1 ? 'inline-block' : 'none';
+            document.getElementById('prevQuestionBtn').style.display = testState.currentQuestionIndex > 0 ? 'block' : 'none';
+            document.getElementById('nextQuestionBtn').style.display = testState.currentQuestionIndex < questions.length - 1 ? 'block' : 'none';
             
-            // Get saved answer
-            const answerKey = `${testState.currentSubject}_${testState.currentCLO}_${question.id}`;
-            const savedAnswer = testState.answers[answerKey];
-            
-            // Generate question HTML
-            questionContent.innerHTML = `
-                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
-                    <h3 style="margin-bottom: 1rem; color: var(--primary-color);">
-                        ${question.question}
-                    </h3>
-                    <div class="question-options" role="radiogroup" aria-labelledby="questionTitle">
-                        <label class="option ${savedAnswer === 'A' ? 'selected' : ''}" onclick="selectAnswer('A', ${question.id})">
-                            <input type="radio" name="question_${question.id}" value="A" 
-                                   ${savedAnswer === 'A' ? 'checked' : ''} 
-                                   aria-label="Option A: ${question.option_a}">
-                            <strong>A)</strong> ${question.option_a}
-                        </label>
-                        <label class="option ${savedAnswer === 'B' ? 'selected' : ''}" onclick="selectAnswer('B', ${question.id})">
-                            <input type="radio" name="question_${question.id}" value="B" 
-                                   ${savedAnswer === 'B' ? 'checked' : ''}
-                                   aria-label="Option B: ${question.option_b}">
-                            <strong>B)</strong> ${question.option_b}
-                        </label>
-                        <label class="option ${savedAnswer === 'C' ? 'selected' : ''}" onclick="selectAnswer('C', ${question.id})">
-                            <input type="radio" name="question_${question.id}" value="C" 
-                                   ${savedAnswer === 'C' ? 'checked' : ''}
-                                   aria-label="Option C: ${question.option_c}">
-                            <strong>C)</strong> ${question.option_c}
-                        </label>
-                        <label class="option ${savedAnswer === 'D' ? 'selected' : ''}" onclick="selectAnswer('D', ${question.id})">
-                            <input type="radio" name="question_${question.id}" value="D" 
-                                   ${savedAnswer === 'D' ? 'checked' : ''}
-                                   aria-label="Option D: ${question.option_d}">
-                            <strong>D)</strong> ${question.option_d}
-                        </label>
-                    </div>
+            document.getElementById('questionContent').innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Question ${testState.currentQuestionIndex + 1}</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 1.5rem;">${question.question}</p>
+                </div>
+                
+                <div class="question-options">
+                    <label class="option ${savedAnswer === 'A' ? 'selected' : ''}" onclick="selectAnswer('A', ${question.id})">
+                        <input type="radio" name="question_${question.id}" value="A" 
+                               ${savedAnswer === 'A' ? 'checked' : ''}
+                               aria-label="Option A: ${question.option_a}">
+                        <strong>A)</strong> ${question.option_a}
+                    </label>
+                    <label class="option ${savedAnswer === 'B' ? 'selected' : ''}" onclick="selectAnswer('B', ${question.id})">
+                        <input type="radio" name="question_${question.id}" value="B" 
+                               ${savedAnswer === 'B' ? 'checked' : ''}
+                               aria-label="Option B: ${question.option_b}">
+                        <strong>B)</strong> ${question.option_b}
+                    </label>
+                    <label class="option ${savedAnswer === 'C' ? 'selected' : ''}" onclick="selectAnswer('C', ${question.id})">
+                        <input type="radio" name="question_${question.id}" value="C" 
+                               ${savedAnswer === 'C' ? 'checked' : ''}
+                               aria-label="Option C: ${question.option_c}">
+                        <strong>C)</strong> ${question.option_c}
+                    </label>
+                    <label class="option ${savedAnswer === 'D' ? 'selected' : ''}" onclick="selectAnswer('D', ${question.id})">
+                        <input type="radio" name="question_${question.id}" value="D" 
+                               ${savedAnswer === 'D' ? 'checked' : ''}
+                               aria-label="Option D: ${question.option_d}">
+                        <strong>D)</strong> ${question.option_d}
+                    </label>
+                </div>
+                
+                <div style="margin-top: 1rem; padding: 0.5rem; background: #f8f9fa; border-radius: 4px; font-size: 0.9rem; color: #6c757d;">
+                    <strong>Progress:</strong> ${getAnsweredCount(testState.currentSubject, testState.currentCLO)} of ${questions.length} questions answered in this CLO
                 </div>
             `;
         }
@@ -567,6 +585,15 @@ try {
             const answered = getTotalAnsweredCount();
             const total = getTotalQuestionCount();
             
+            // If there are unanswered questions, show a confirmation dialog
+            if (answered < total) {
+                const unanswered = total - answered;
+                const confirmSubmit = confirm(`You have ${unanswered} unanswered question(s). Are you sure you want to submit the test?\n\nYou can still go back to answer more questions if you want.`);
+                if (!confirmSubmit) {
+                    return;
+                }
+            }
+            
             hideAllSections();
             const submitSection = document.getElementById('submitSection');
             const testSummary = document.getElementById('testSummary');
@@ -639,6 +666,24 @@ try {
                 (e.ctrlKey && e.shiftKey && e.key === 'C')) {
                 e.preventDefault();
                 return false;
+            }
+            
+            // Keyboard shortcuts for better accessibility
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                showSubmitOption();
+                return false;
+            }
+            
+            // Arrow keys for navigation (only when on question page)
+            if (document.getElementById('questionDisplay').style.display !== 'none') {
+                if (e.key === 'ArrowLeft' && !e.ctrlKey && !e.shiftKey) {
+                    e.preventDefault();
+                    previousQuestion();
+                } else if (e.key === 'ArrowRight' && !e.ctrlKey && !e.shiftKey) {
+                    e.preventDefault();
+                    nextQuestion();
+                }
             }
         });
         
